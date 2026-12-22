@@ -1,55 +1,19 @@
-
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAEM AI</title>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10243a"><title>SAEM AI</title>
 <style>
-body{margin:0;background:#10243a;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px;background:#10243a}
-h1{color:#43d6aa}
-#chat{height:60vh;overflow:auto;padding:15px}
-.msg{padding:14px;margin:10px;border-radius:14px;background:#203b55;line-height:1.6}
-.user{background:#176b59;text-align:right}
-footer{text-align:center;padding:20px;background:#10243a}
-button{padding:17px 25px;border:0;border-radius:30px;background:#21a987;color:white;font-size:18px}
-</style>
-</head>
-<body>
-<header>
-<h1>SAEM AI</h1>
-<p>তোমার ব্যক্তিগত বাংলা AI</p>
-</header>
-<div id="chat">
-<div class="msg">আসসালামু আলাইকুম! আমি SAEM AI। কথা বলো।</div>
-</div>
-<footer>
-<button onclick="listen()">🎙️ কথা বলুন</button>
-<p id="status">মাইক্রোফোন চাপ দাও</p>
-</footer>
+*{box-sizing:border-box}body{margin:0;background:#10243a;color:#f4f7fb;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}header{text-align:center;padding:22px 14px 12px}h1{margin:0;color:#43d6aa;font-size:27px}header p{margin:6px 0;color:#c5d4e2}#chat{flex:1;overflow-y:auto;padding:12px 14px 22px;max-width:760px;width:100%;margin:auto}.msg{padding:13px 15px;margin:10px 0;border-radius:16px;background:#203b55;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.user{background:#176b59;margin-left:9%}.assistant{margin-right:9%}footer{position:sticky;bottom:0;background:#10243a;padding:14px 14px 22px;border-top:1px solid #35516b}.controls{max-width:760px;margin:auto;display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap}button{border:0;border-radius:28px;padding:14px 18px;font-size:16px;font-weight:600;background:#20a987;color:white}button.secondary{background:#29445e}button:disabled{opacity:.5}#status{text-align:center;color:#c5d4e2;margin:10px 0 0;font-size:14px}.note{max-width:760px;margin:0 auto;padding:0 14px 12px;color:#b7c8d8;font-size:12px;text-align:center}
+</style></head><body>
+<header><h1>SAEM AI</h1><p>তোমার ব্যক্তিগত বাংলা ভয়েস সহকারী</p></header>
+<main id="chat" aria-live="polite"><div class="msg assistant">আসসালামু আলাইকুম! আমি SAEM AI-এর ভয়েস ডেমো। মাইক্রোফোন চাপ দিয়ে বাংলায় কথা বলো।</div></main>
+<div class="note">ভয়েস ইনপুট ও কণ্ঠে পড়ার সুবিধা ব্রাউজার এবং ইন্টারনেটের ওপর নির্ভরশীল।</div>
+<footer><div class="controls"><button id="listenBtn" onclick="startListening()">🎙️ কথা বলুন</button><button class="secondary" onclick="stopSpeaking()">🔇 শব্দ বন্ধ</button><button class="secondary" onclick="clearChat()">মুছুন</button></div><div id="status">মাইক্রোফোন চাপ দাও</div></footer>
 <script>
-function say(t){
-let u=new SpeechSynthesisUtterance(t);
-u.lang="bn-BD";
-speechSynthesis.speak(u);
-}
-function listen(){
-let R=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!R){alert("এই ব্রাউজারে ভয়েস সুবিধা নেই");return;}
-let r=new R();
-r.lang="bn-BD";
-r.onstart=()=>status.innerText="শুনছি...";
-r.onresult=e=>{
-let q=e.results[0][0].transcript;
-chat.innerHTML+='<div class="msg user">'+q+'</div>';
-let a="তোমার কথা শুনেছি। পূর্ণ AI উত্তর দেওয়ার জন্য আমাকে AI মডেলের সঙ্গে সংযুক্ত করতে হবে।";
-chat.innerHTML+='<div class="msg">'+a+'</div>';
-say(a);
-};
-r.onend=()=>status.innerText="আবার কথা বলো";
-r.start();
-}
-</script>
-</body>
-</html>
+const chat=document.getElementById('chat'),statusEl=document.getElementById('status'),listenBtn=document.getElementById('listenBtn');
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;let busy=false;
+function addMessage(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function speak(t){if(!('speechSynthesis'in window)){statusEl.textContent='এই ব্রাউজারে কণ্ঠে উত্তর দেওয়ার সুবিধা নেই।';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=.95;u.onend=()=>statusEl.textContent='আবার কথা বলতে মাইক্রোফোন চাপ দাও';speechSynthesis.speak(u)}
+function stopSpeaking(){if('speechSynthesis'in window)speechSynthesis.cancel();statusEl.textContent='কণ্ঠ বন্ধ করা হয়েছে'}
+function demoReply(q){if(q.includes('তোমার নাম')||q.includes('নাম কি'))return'আমার নাম SAEM AI। আমি তোমার ব্যক্তিগত বাংলা ভয়েস সহকারী।';if(q.includes('হ্যালো')||q.includes('আসসালামু'))return'ওয়ালাইকুম আসসালাম। বলো, কী বিষয়ে সাহায্য লাগবে?';return'তোমার কথা আমি লিখে নিতে পেরেছি: '+q+'। তবে এখনো কোনো AI মডেল বা সার্ভার যুক্ত নেই। তাই ChatGPT-এর মতো বুদ্ধিমান উত্তর দিতে পারছি না। এর জন্য নিরাপদ সার্ভার ও AI API প্রয়োজন হবে।'}
+function startListening(){if(!Recognition){statusEl.textContent='এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome-এ চেষ্টা করো।';return}if(busy)return;speechSynthesis.cancel();const r=new Recognition();r.lang='bn-BD';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;r.onstart=()=>{busy=true;listenBtn.disabled=true;statusEl.textContent='শুনছি... এখন বাংলায় বলো'};r.onresult=e=>{const q=e.results[0][0].transcript;addMessage(q,'user');const a=demoReply(q);addMessage(a,'assistant');speak(a)};r.onerror=e=>statusEl.textContent=e.error==='not-allowed'?'মাইক্রোফোন ব্যবহারের অনুমতি দাও।':'ভয়েস শনাক্ত করা যায়নি। আবার চেষ্টা করো।';r.onend=()=>{busy=false;listenBtn.disabled=false;if(statusEl.textContent==='শুনছি... এখন বাংলায় বলো')statusEl.textContent='আবার কথা বলতে মাইক্রোফোন চাপ দাও'};try{r.start()}catch(e){busy=false;listenBtn.disabled=false;statusEl.textContent='আবার চেষ্টা করো।'}}
+function clearChat(){chat.innerHTML='';addMessage('চ্যাট মুছে দেওয়া হয়েছে। আবার কথা বলতে পারো।','assistant');stopSpeaking()}
+</script></body></html>
